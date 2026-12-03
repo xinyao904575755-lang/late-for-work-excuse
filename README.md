@@ -1,10 +1,10 @@
 # Late-for-Work Excuse — One Line Only
 
-[![make.fun](https://make.fun/badge/u-kreutzx-one-line-only-the-late-for-work-excuse-83242b40.svg)](https://make.fun/c/u-kreutzx-one-line-only-the-late-for-work-excuse-83242b40)
-[![Rank](https://make.fun/badge/u-kreutzx-one-line-only-the-late-for-work-excuse-83242b40/xinyao904575755-lang/late-for-work-excuse/rank.svg)](https://make.fun/c/u-kreutzx-one-line-only-the-late-for-work-excuse-83242b40)
-[![Reward](https://make.fun/badge/u-kreutzx-one-line-only-the-late-for-work-excuse-83242b40/xinyao904575755-lang/late-for-work-excuse/reward.svg)](https://make.fun/c/u-kreutzx-one-line-only-the-late-for-work-excuse-83242b40)
+[![make.fun](https://make.fun/badge/u-kreutzx-one-line-only-the-late-for-work-excuse-83242b40.svg)](https://make.fun/bounty/u-kreutzx-one-line-only-the-late-for-work-excuse-83242b40)
+[![Rank](https://make.fun/badge/u-kreutzx-one-line-only-the-late-for-work-excuse-83242b40/xinyao904575755-lang/late-for-work-excuse/rank.svg)](https://make.fun/bounty/u-kreutzx-one-line-only-the-late-for-work-excuse-83242b40)
+[![Reward](https://make.fun/badge/u-kreutzx-one-line-only-the-late-for-work-excuse-83242b40/xinyao904575755-lang/late-for-work-excuse/reward.svg)](https://make.fun/bounty/u-kreutzx-one-line-only-the-late-for-work-excuse-83242b40)
 
-Entry for [One Line Only: The Late-for-Work Excuse Contest](https://make.fun/c/u-kreutzx-one-line-only-the-late-for-work-excuse-83242b40) on make.fun.
+Entry for [One Line Only: The Late-for-Work Excuse Contest](https://make.fun/bounty/u-kreutzx-one-line-only-the-late-for-work-excuse-83242b40) on make.fun.
 
 ## The entry
 
