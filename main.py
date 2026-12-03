@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 EXCUSE = (
-    "Sorry I'm late \u2014 my cat knocked my keys into the fish tank "
+    "Sorry I'm late — my cat knocked my keys into the fish tank "
     "and watched me fish them out like it was TV."
 )
 
@@ -37,7 +37,22 @@ def main() -> int:
     out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(
         os.environ.get("OUTPUT_DIR", "/output")
     )
-    out_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        out_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        print(f"ERROR: cannot create output dir {out_dir}: {exc}", file=sys.stderr)
+        return 1
+    # Explicit writability check: probe-write a throwaway file first, so a
+    # read-only or file-in-the-way output dir fails here with a clear error,
+    # not as a traceback at write time. (os.access alone is not enough: it
+    # reports writable when running as root even on read-only paths.)
+    probe = out_dir / ".writability-probe"
+    try:
+        probe.write_text("probe", encoding="utf-8")
+        probe.unlink()
+    except OSError as exc:
+        print(f"ERROR: output dir {out_dir} is not writable: {exc}", file=sys.stderr)
+        return 1
     out_path = out_dir / "entry.txt"
     out_path.write_text(EXCUSE, encoding="utf-8")
     # Read-back verification: the file on disk must be byte-for-byte the
