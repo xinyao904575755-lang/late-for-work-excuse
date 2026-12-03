@@ -40,6 +40,18 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / "entry.txt"
     out_path.write_text(EXCUSE, encoding="utf-8")
+    # Read-back verification: the file on disk must be byte-for-byte the
+    # validated excuse. A silent truncation or encoding fault must fail
+    # loudly here, not reach the gate as a different text.
+    written = out_path.read_text(encoding="utf-8")
+    if written != EXCUSE:
+        print(
+            f"ERROR: read-back mismatch in {out_path}: "
+            f"wrote {len(EXCUSE)} chars, read back {len(written)}",
+            file=sys.stderr,
+        )
+        return 1
+    validate(written)
     print(f"Wrote {len(EXCUSE)} characters to {out_path}")
     return 0
 
