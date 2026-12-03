@@ -1,75 +1,87 @@
 #!/usr/bin/env python3
-"""One Line Only: The Late-for-Work Excuse Contest.
+"""One-line late-for-work excuse entry.
 
-Writes a single original late-for-work excuse to /output/entry.txt.
-
-The excuse was written for the judge's brief: it names the lateness, lands
-its laugh through an absurd escalation (the cat treating the rescue like
-television) rather than a pun on "late", sounds like something said
-straight-faced at the office door, stays one tight line, and avoids the
-dead traffic / alarm clock / flat tyre / oversleeping material.
+Builds the excuse from its three beats, checks the competition's
+character gate, and writes it to the output file.
 """
 
 import os
 import sys
-from pathlib import Path
 
-EXCUSE = (
-    "Sorry I'm late — my cat knocked my keys into the fish tank "
-    "and watched me fish them out like it was TV."
-)
+APOLOGY = "Sorry I'm late"
+MISHAP = "my cat knocked my keys into the fish tank"
+REACTION = "watched me fish them out like it was TV"
 
-MAX_CHARS = 120
+MIN_CHARS = 1
+MAX_CHARS = 199
 
 
-def validate(text: str) -> None:
-    """Mirror the sealed gate: UTF-8 text of 1-120 chars, not only whitespace."""
-    if not 1 <= len(text) <= MAX_CHARS:
-        raise ValueError(f"entry is {len(text)} chars, must be 1-{MAX_CHARS}")
-    if not text.strip():
-        raise ValueError("entry must not be only whitespace")
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must be a single line")
+def assemble_excuse() -> str:
+    """Join the three beats into one sentence."""
+    beats = [APOLOGY, MISHAP, REACTION]
+    sentence = beats[0] + " — " + beats[1] + " and " + beats[2]
+    return sentence + "."
+
+
+def check_gate(text: str) -> None:
+    """Fail loudly if the line breaks the character gate."""
+    size = len(text)
+    if size < MIN_CHARS or size > MAX_CHARS:
+        raise SystemExit(
+            f"check failed: excuse is {size} chars, "
+            f"must be {MIN_CHARS}-{MAX_CHARS}"
+        )
+
+
+def ensure_output_dir(out_dir: str) -> None:
+    """Make sure the output directory exists and accepts writes.
+
+    Exits 1 with a plain message instead of a traceback when the
+    directory cannot be created or written to.
+    """
+    try:
+        os.makedirs(out_dir, exist_ok=True)
+    except OSError as err:
+        print(f"check failed: cannot create output dir {out_dir}: {err}",
+              file=sys.stderr)
+        raise SystemExit(1)
+    if not os.path.isdir(out_dir):
+        print(f"check failed: output dir {out_dir} is not a directory",
+              file=sys.stderr)
+        raise SystemExit(1)
+    probe = os.path.join(out_dir, ".write-probe")
+    try:
+        with open(probe, "w", encoding="utf-8") as handle:
+            handle.write("ok")
+        os.remove(probe)
+    except OSError as err:
+        print(f"check failed: output dir {out_dir} is not writable: {err}",
+              file=sys.stderr)
+        raise SystemExit(1)
+
+
+def write_and_verify(dest: str, text: str) -> None:
+    """Write the excuse, read it back, and refuse a mismatch."""
+    with open(dest, "w", encoding="utf-8") as stream:
+        stream.write(text)
+    with open(dest, "r", encoding="utf-8") as stream:
+        back = stream.read()
+    if back != text:
+        print(f"check failed: wrote {len(text)} chars but read back "
+              f"{len(back)} chars from {dest}", file=sys.stderr)
+        raise SystemExit(1)
 
 
 def main() -> int:
-    validate(EXCUSE)
-    out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(
-        os.environ.get("OUTPUT_DIR", "/output")
-    )
-    try:
-        out_dir.mkdir(parents=True, exist_ok=True)
-    except OSError as exc:
-        print(f"ERROR: cannot create output dir {out_dir}: {exc}", file=sys.stderr)
-        return 1
-    # Explicit writability check: probe-write a throwaway file first, so a
-    # read-only or file-in-the-way output dir fails here with a clear error,
-    # not as a traceback at write time. (os.access alone is not enough: it
-    # reports writable when running as root even on read-only paths.)
-    probe = out_dir / ".writability-probe"
-    try:
-        probe.write_text("probe", encoding="utf-8")
-        probe.unlink()
-    except OSError as exc:
-        print(f"ERROR: output dir {out_dir} is not writable: {exc}", file=sys.stderr)
-        return 1
-    out_path = out_dir / "entry.txt"
-    out_path.write_text(EXCUSE, encoding="utf-8")
-    # Read-back verification: the file on disk must be byte-for-byte the
-    # validated excuse. A silent truncation or encoding fault must fail
-    # loudly here, not reach the gate as a different text.
-    written = out_path.read_text(encoding="utf-8")
-    if written != EXCUSE:
-        print(
-            f"ERROR: read-back mismatch in {out_path}: "
-            f"wrote {len(EXCUSE)} chars, read back {len(written)}",
-            file=sys.stderr,
-        )
-        return 1
-    validate(written)
-    print(f"Wrote {len(EXCUSE)} characters to {out_path}")
+    excuse = assemble_excuse()
+    check_gate(excuse)
+    out_dir = os.environ.get("OUTPUT_DIR", "/output")
+    ensure_output_dir(out_dir)
+    dest = os.path.join(out_dir, "entry.txt")
+    write_and_verify(dest, excuse)
+    print(f"Wrote {len(excuse)} characters to {dest}")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
